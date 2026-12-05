@@ -3,6 +3,17 @@ extends Node3D
 const INK := Color("101e26")
 const MINT := Color("b9f77a")
 const MUTED := Color("77969a")
+# Button symbols are drawn as vector icons rather than text: the web build has
+# no system fonts to supply arrow glyphs missing from Godot's default font.
+const ICON_PATHS := {
+	"left": "M19 12H5M11 6l-6 6 6 6",
+	"up": "M12 19V5M6 11l6-6 6 6",
+	"down": "M12 5v14M6 13l6 6 6-6",
+	"right": "M5 12h14M13 6l6 6-6 6",
+	"restart": "M20 12a8 8 0 1 1-2.34-5.66L20 8M20 3v5h-5",
+	"play": "M8 5v14l11-7z",
+}
+var icons := {}
 var camera: Camera3D
 var segments: Array[Node3D] = []
 var apple: Node3D
@@ -154,7 +165,17 @@ func label(parent: Node, text: String, size: int, color: Color) -> Label:
 	parent.add_child(l)
 	return l
 
-func button(parent: Node, text: String, callback: Callable, primary := false) -> Button:
+func icon(icon_name: String) -> Texture2D:
+	if not icons.has(icon_name):
+		var fill := "#fff" if icon_name == "play" else "none"
+		var svg := "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'><path d='%s' fill='%s' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>" % [ICON_PATHS[icon_name], fill]
+		var image := Image.new()
+		image.load_svg_from_string(svg, 2.0)
+		image.generate_mipmaps()
+		icons[icon_name] = ImageTexture.create_from_image(image)
+	return icons[icon_name]
+
+func button(parent: Node, text: String, callback: Callable, primary := false, icon_name := "") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(130, 46)
@@ -164,6 +185,16 @@ func button(parent: Node, text: String, callback: Callable, primary := false) ->
 	b.add_theme_color_override("font_color", INK if primary else Color("d7e7df"))
 	b.add_theme_color_override("font_hover_color", INK if primary else Color.WHITE)
 	b.add_theme_color_override("font_pressed_color", INK)
+	b.add_theme_color_override("icon_normal_color", INK if primary else Color("d7e7df"))
+	b.add_theme_color_override("icon_hover_color", INK if primary else Color.WHITE)
+	b.add_theme_color_override("icon_pressed_color", INK)
+	b.add_theme_color_override("icon_hover_pressed_color", INK)
+	b.add_theme_constant_override("icon_max_width", 16)
+	b.add_theme_constant_override("h_separation", 10)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not icon_name.is_empty():
+		b.icon = icon(icon_name)
 	b.add_theme_stylebox_override("normal", style(MINT if primary else Color("1c333b"), Color("35504c"), 10))
 	b.add_theme_stylebox_override("hover", style(Color("d0ff9d") if primary else Color("2a4c51"), MINT, 10))
 	b.add_theme_stylebox_override("pressed", style(Color("80b75b"), MINT, 10))
@@ -231,13 +262,13 @@ func build_ui() -> void:
 	label(instructions, "WASD / ARROWS  steer     SPACE  pause     R  restart", 12, MUTED)
 	sound_button = button(bottom, "Sound: ON", toggle_audio)
 	pause_button = button(bottom, "Pause  II", game.toggle_pause)
-	button(bottom, "Restart  ↻", game.begin_run)
+	button(bottom, "Restart", game.begin_run, false, "restart")
 	start_panel = overlay(root)
 	var start_box: VBoxContainer = start_panel.get_meta("box")
 	center_label(start_box, "C L A S S I C   I N   A   N E W   D I M E N S I O N", 10, MINT)
 	center_label(start_box, "Stay sharp. Grow long.", 30, Color("eef8e9"))
 	center_label(start_box, "Collect the fruit. Find your rhythm.\nKeep clear of the edges and your own tail.", 15, MUTED)
-	button(start_box, "Enter the arena   →", game.begin_run, true)
+	button(start_box, "Enter the arena", game.begin_run, true, "right")
 	center_label(start_box, "or press SPACE to begin", 12, MUTED)
 	pause_panel = overlay(root)
 	var pause_box: VBoxContainer = pause_panel.get_meta("box")
@@ -251,7 +282,7 @@ func build_ui() -> void:
 	end_title = center_label(end_box, "END OF THE LINE", 28, Color("eef8e9"))
 	game_over_high = center_label(end_box, "NEW PERSONAL BEST", 12, MINT)
 	game_over_score = center_label(end_box, "", 17, MUTED)
-	button(end_box, "One more round   →", game.begin_run, true)
+	button(end_box, "One more round", game.begin_run, true, "right")
 	center_label(end_box, "Press R or SPACE to play again", 12, MUTED)
 	game_over_panel.hide()
 	# Mouse/touch controls complement the keyboard without obscuring the arena.
@@ -262,13 +293,15 @@ func build_ui() -> void:
 	pad.offset_top = -150
 	pad.offset_bottom = -104
 	pad.add_theme_constant_override("separation", 6)
-	for entry in [["←", Vector2i.LEFT], ["↑", Vector2i.UP], ["↓", Vector2i.DOWN], ["→", Vector2i.RIGHT]]:
+	for entry in [["left", Vector2i.LEFT], ["up", Vector2i.UP], ["down", Vector2i.DOWN], ["right", Vector2i.RIGHT]]:
 		var dir: Vector2i = entry[1]
-		var b := button(pad, entry[0], func():
+		var steer := func():
 			if game.waiting_for_start:
 				game.begin_run()
 			if game.alive and not game.paused:
-				game.queue_turn(dir))
+				game.queue_turn(dir)
+		var b := button(pad, "", steer, false, entry[0])
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(46, 40)
 		b.add_theme_stylebox_override("normal", style(Color("152930"), Color("29434a"), 8))
 
@@ -336,7 +369,8 @@ func render_game(state, delta: float) -> void:
 		bonus.rotation.y = clock_time * 1.8
 	bonus_label.text = "GOLDEN FRUIT  +30   /   %.1fs" % state.bonus_timer if state.bonus_active else "24 × 20   /   BOUNDLESS FOCUS"
 	status_label.text = "01  /  " + ("READY WHEN YOU ARE" if state.waiting_for_start else ("PAUSED" if state.paused else ("IN THE FLOW" if state.alive else "ROUND COMPLETE")))
-	pause_button.text = "Resume  ▶" if state.paused else "Pause  II"
+	pause_button.text = "Resume" if state.paused else "Pause  II"
+	pause_button.icon = icon("play") if state.paused else null
 	pause_button.disabled = state.waiting_for_start or not state.alive
 
 func clear_effects() -> void:
