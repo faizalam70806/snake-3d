@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "values": [
+    {
+      "name": "grid_width",
+      "group": "world",
+      "value": 24,
+      "unit": "cells",
+      "estimated": true
+    },
+    {
+      "name": "grid_height",
+      "group": "world",
+      "value": 20,
+      "unit": "cells",
+      "estimated": true
+    },
+    {
+      "name": "cell_size",
+      "group": "world",
+      "value": 1,
+      "unit": "world units",
+      "estimated": false
+    },
+    {
+      "name": "initial_move_interval",
+      "group": "movement",
+      "value": 0.14,
+      "unit": "seconds",
+      "estimated": true
+    },
+    {
+      "name": "min_move_interval",
+      "group": "movement",
+      "value": 0.07,
+      "unit": "seconds",
+      "estimated": true
+    },
+    {
+      "name": "speedup_per_food",
+      "group": "movement",
+      "value": 0.003,
+      "unit": "seconds",
+      "estimated": true
+    },
+    {
+      "name": "initial_length",
+      "group": "snake",
+      "value": 3,
+      "unit": "segments",
+      "estimated": true
+    },
+    {
+      "name": "normal_food_score",
+      "group": "scoring",
+      "value": 10,
+      "unit": "points",
+      "estimated": true
+    },
+    {
+      "name": "bonus_food_score",
+      "group": "scoring",
+      "value": 30,
+      "unit": "points",
+      "estimated": true
+    },
+    {
+      "name": "bonus_food_duration",
+      "group": "scoring",
+      "value": 7.0,
+      "unit": "seconds",
+      "estimated": true
+    },
+    {
+      "name": "steer_up",
+      "group": "controls",
+      "value": "Up / W",
+      "estimated": true
+    },
+    {
+      "name": "steer_down",
+      "group": "controls",
+      "value": "Down / S",
+      "estimated": true
+    },
+    {
+      "name": "steer_left",
+      "group": "controls",
+      "value": "Left / A",
+      "estimated": true
+    },
+    {
+      "name": "steer_right",
+      "group": "controls",
+      "value": "Right / D",
+      "estimated": true
+    },
+    {
+      "name": "pause",
+      "group": "controls",
+      "value": "P / Space / Escape",
+      "estimated": true
+    },
+    {
+      "name": "restart",
+      "group": "controls",
+      "value": "R / Space",
+      "estimated": true
+    },
+    {
+      "name": "presentation",
+      "group": "world",
+      "value": "3D orthographic arena",
+      "estimated": false
+    },
+    {
+      "name": "turn_buffer",
+      "group": "controls",
+      "value": 2,
+      "unit": "turns",
+      "estimated": false
+    }
+  ]
+}

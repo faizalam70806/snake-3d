@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://c6snake00main1"]
+
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="Script" path="res://arena.gd" id="2_arena"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="AudioPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("2_arena")
