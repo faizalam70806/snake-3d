@@ -69,3 +69,11 @@ godot --path app -- --screenshot /tmp/snake-preview.png
 This repository contains the editable Godot source project. To distribute a
 standalone playable download, export the project for the target platform
 from Godot and attach that build to a GitHub Release.
+
+## Feedback
+
+If you enjoyed it, a ⭐ helps other people find it. Found a bug or have an idea for a new mode? Open an [issue](https://github.com/faizalam70806/snake-3d/issues).
+
+## License
+
+[MIT](LICENSE).
